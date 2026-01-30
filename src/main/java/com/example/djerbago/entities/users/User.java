@@ -16,8 +16,9 @@ import java.util.List;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@Builder
-
+@Inheritance(strategy = InheritanceType.JOINED)
+@EqualsAndHashCode
+@Table(name = "users")
 public class User implements UserDetails {
     @Id
     @GeneratedValue(strategy= GenerationType.IDENTITY)

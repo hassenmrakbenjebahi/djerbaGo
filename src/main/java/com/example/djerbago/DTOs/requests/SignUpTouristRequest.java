@@ -9,7 +9,12 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class SignUpRequest {
+public class SignUpTouristRequest {
     private String email;
     private String password;
+    private String firstName;
+    private String lastName;
+    private String nationality;
+    private String preferredLanguage;
+    private String phoneNumber;
 }

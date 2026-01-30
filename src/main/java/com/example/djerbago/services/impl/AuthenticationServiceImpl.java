@@ -1,9 +1,10 @@
 package com.example.djerbago.services.impl;
 
 import com.example.djerbago.DTOs.requests.SignInRequest;
-import com.example.djerbago.DTOs.requests.SignUpRequest;
+import com.example.djerbago.DTOs.requests.SignUpTouristRequest;
 import com.example.djerbago.DTOs.responses.JwtAuthenticationResponse;
 import com.example.djerbago.entities.enumirations.USERROLE;
+import com.example.djerbago.entities.users.Tourist;
 import com.example.djerbago.repositories.UserRepository;
 import com.example.djerbago.services.AuthenticationService;
 import com.example.djerbago.services.JwtService;
@@ -23,11 +24,17 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
     @Override
-    public JwtAuthenticationResponse signup(SignUpRequest request) {
-        var user = User.builder().email(request.getEmail()).password(passwordEncoder.encode(request.getPassword()))
-                .role(USERROLE.USER).build();
-        userRepository.save(user);
-        var jwt = jwtService.generateToken(user);
+    public JwtAuthenticationResponse signupTourist(SignUpTouristRequest request) {
+        var tourist = Tourist.builder().firstName(request.getFirstName())
+                .lastName(request.getLastName())
+                .nationality(request.getNationality())
+                .preferredLanguage(request.getPreferredLanguage())
+                .email(request.getEmail())
+                .password(passwordEncoder.encode(request.getPassword()))
+                .phoneNumber(request.getPhoneNumber()).build();
+        tourist.setRole(USERROLE.TOURIST);
+        userRepository.save(tourist);
+        var jwt = jwtService.generateToken(tourist);
         return JwtAuthenticationResponse.builder().token(jwt).build();
     }
 
