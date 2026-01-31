@@ -14,10 +14,10 @@ import lombok.Setter;
 public class Provider extends User{
     private String businessName;
     private String licenseNumber;
-   // waiting location class
-    // private Location adress;
-    // waitin Geocoordination
-    // private Geocoordination coordinates;
+    private String adress;
+    //  Geocoordination , coordinates
+    private Double latitude = 0.0;
+    private Double longitude = 0.0;
     private boolean isVerified = false;
     private Double rating = 0.0;
     private int totalReviews = 0;
