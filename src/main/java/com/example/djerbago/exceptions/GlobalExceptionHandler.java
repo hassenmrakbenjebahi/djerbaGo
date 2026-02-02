@@ -171,6 +171,36 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.error(ex.getMessage(), List.of(error), metadata));
     }
 
+    /**
+     * Handles email already exists exception during registration
+     * Returns HTTP 409 (Conflict)
+     */
+    @ExceptionHandler(EmailAlreadyExistsException.class)
+    public ResponseEntity<ApiResponse<Void>> handleEmailAlreadyExists(
+            EmailAlreadyExistsException ex) {
+
+        ApiError error = ApiError.builder()
+                .field("email")
+                .code("EMAIL_ALREADY_EXISTS")
+                .message(ex.getMessage())
+                .rejectedValue(ex.getEmail())
+                .build();
+
+        Map<String, Object> metadata = Map.of(
+                "errorType", "DUPLICATE_ERROR",
+                "statusCode", 409,
+                "suggestion", "Please use a different email or try logging in"
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ApiResponse.error(
+                        "Registration failed",
+                        List.of(error),
+                        metadata
+                ));
+    }
+
     // ==================== SERVER ERRORS (500) ====================
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleGenericException(Exception ex) {
