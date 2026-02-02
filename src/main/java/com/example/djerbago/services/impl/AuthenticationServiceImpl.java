@@ -9,12 +9,14 @@ import com.example.djerbago.entities.enumirations.USERROLE;
 import com.example.djerbago.entities.users.Admin;
 import com.example.djerbago.entities.users.Provider;
 import com.example.djerbago.entities.users.Tourist;
+import com.example.djerbago.exceptions.EmailAlreadyExistsException;
 import com.example.djerbago.repositories.AdminRepository;
 import com.example.djerbago.repositories.ProviderRepository;
 import com.example.djerbago.repositories.TouristRepository;
 import com.example.djerbago.repositories.UserRepository;
 import com.example.djerbago.services.AuthenticationService;
 import com.example.djerbago.services.JwtService;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -25,6 +27,7 @@ import com.example.djerbago.entities.users.User;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class AuthenticationServiceImpl implements AuthenticationService {
     private final UserRepository userRepository;
     private final TouristRepository touristRepository;
@@ -35,6 +38,11 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private final AuthenticationManager authenticationManager;
     @Override
     public JwtAuthenticationResponse signupTourist(SignUpTouristRequest request) {
+        //  CHECK IF EMAIL ALREADY EXISTS
+        if (userRepository.findByEmail(request.getEmail()).isPresent()) {
+            // ✅ Throw exception - GlobalExceptionHandler will catch it!
+            throw new EmailAlreadyExistsException(request.getEmail());
+        }
         Tourist tourist = new Tourist(request.getFirstName(), request.getLastName(), request.getNationality(), request.getPreferredLanguage());
         tourist.setEmail(request.getEmail());
         tourist.setPassword(passwordEncoder.encode(request.getPassword()));
@@ -47,6 +55,11 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
     @Override
     public JwtAuthenticationResponse signupAdmin(SignUpAdminRequest request) {
+        //  CHECK IF EMAIL ALREADY EXISTS
+        if (userRepository.findByEmail(request.getEmail()).isPresent()) {
+            // ✅ Throw exception - GlobalExceptionHandler will catch it!
+            throw new EmailAlreadyExistsException(request.getEmail());
+        }
         Admin admin = new Admin(request.getFullName());
         admin.setEmail(request.getEmail());
         admin.setPassword(passwordEncoder.encode(request.getPassword()));
@@ -59,6 +72,11 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
     @Override
     public JwtAuthenticationResponse signupProvider(SignUpProviderRequest request) {
+        //  CHECK IF EMAIL ALREADY EXISTS
+        if (userRepository.findByEmail(request.getEmail()).isPresent()) {
+            // ✅ Throw exception - GlobalExceptionHandler will catch it!
+            throw new EmailAlreadyExistsException(request.getEmail());
+        }
         Provider provider = new Provider();
         provider.setLicenseNumber(request.getLicenseNumber());
         provider.setEmail(request.getEmail());
