@@ -85,8 +85,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         provider.setRole(USERROLE.PROVIDER);
         provider.setBusinessName(request.getBusinessName());
         provider.setAdress(request.getAdress());
-        provider.setLatitude(request.getLatitude());
-        provider.setLongitude(request.getLongitude());
+
         providerRepository.save(provider);
         String jwt = jwtService.generateToken(provider);
         return JwtAuthenticationResponse.builder().token(jwt).build();
