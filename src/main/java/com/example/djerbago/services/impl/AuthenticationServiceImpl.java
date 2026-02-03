@@ -1,13 +1,22 @@
 package com.example.djerbago.services.impl;
 
 import com.example.djerbago.DTOs.requests.SignInRequest;
+import com.example.djerbago.DTOs.requests.SignUpAdminRequest;
+import com.example.djerbago.DTOs.requests.SignUpProviderRequest;
 import com.example.djerbago.DTOs.requests.SignUpTouristRequest;
 import com.example.djerbago.DTOs.responses.JwtAuthenticationResponse;
 import com.example.djerbago.entities.enumirations.USERROLE;
+import com.example.djerbago.entities.users.Admin;
+import com.example.djerbago.entities.users.Provider;
 import com.example.djerbago.entities.users.Tourist;
+import com.example.djerbago.exceptions.EmailAlreadyExistsException;
+import com.example.djerbago.repositories.AdminRepository;
+import com.example.djerbago.repositories.ProviderRepository;
+import com.example.djerbago.repositories.TouristRepository;
 import com.example.djerbago.repositories.UserRepository;
 import com.example.djerbago.services.AuthenticationService;
 import com.example.djerbago.services.JwtService;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -18,23 +27,67 @@ import com.example.djerbago.entities.users.User;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class AuthenticationServiceImpl implements AuthenticationService {
     private final UserRepository userRepository;
+    private final TouristRepository touristRepository;
+    private final AdminRepository adminRepository;
+    private  final ProviderRepository providerRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
     @Override
     public JwtAuthenticationResponse signupTourist(SignUpTouristRequest request) {
-        var tourist = Tourist.builder().firstName(request.getFirstName())
-                .lastName(request.getLastName())
-                .nationality(request.getNationality())
-                .preferredLanguage(request.getPreferredLanguage())
-                .email(request.getEmail())
-                .password(passwordEncoder.encode(request.getPassword()))
-                .phoneNumber(request.getPhoneNumber()).build();
+        //  CHECK IF EMAIL ALREADY EXISTS
+        if (userRepository.findByEmail(request.getEmail()).isPresent()) {
+            // ✅ Throw exception - GlobalExceptionHandler will catch it!
+            throw new EmailAlreadyExistsException(request.getEmail());
+        }
+        Tourist tourist = new Tourist(request.getFirstName(), request.getLastName(), request.getNationality(), request.getPreferredLanguage());
+        tourist.setEmail(request.getEmail());
+        tourist.setPassword(passwordEncoder.encode(request.getPassword()));
+        tourist.setPhoneNumber(request.getPhoneNumber());
         tourist.setRole(USERROLE.TOURIST);
-        userRepository.save(tourist);
-        var jwt = jwtService.generateToken(tourist);
+        touristRepository.save(tourist);
+        String jwt = jwtService.generateToken(tourist);
+        return JwtAuthenticationResponse.builder().token(jwt).build();
+    }
+
+    @Override
+    public JwtAuthenticationResponse signupAdmin(SignUpAdminRequest request) {
+        //  CHECK IF EMAIL ALREADY EXISTS
+        if (userRepository.findByEmail(request.getEmail()).isPresent()) {
+            // ✅ Throw exception - GlobalExceptionHandler will catch it!
+            throw new EmailAlreadyExistsException(request.getEmail());
+        }
+        Admin admin = new Admin(request.getFullName());
+        admin.setEmail(request.getEmail());
+        admin.setPassword(passwordEncoder.encode(request.getPassword()));
+        admin.setPhoneNumber(request.getPhoneNumber());
+        admin.setRole(USERROLE.ADMIN);
+        adminRepository.save(admin);
+        String jwt = jwtService.generateToken(admin);
+        return JwtAuthenticationResponse.builder().token(jwt).build();
+    }
+
+    @Override
+    public JwtAuthenticationResponse signupProvider(SignUpProviderRequest request) {
+        //  CHECK IF EMAIL ALREADY EXISTS
+        if (userRepository.findByEmail(request.getEmail()).isPresent()) {
+            // ✅ Throw exception - GlobalExceptionHandler will catch it!
+            throw new EmailAlreadyExistsException(request.getEmail());
+        }
+        Provider provider = new Provider();
+        provider.setLicenseNumber(request.getLicenseNumber());
+        provider.setEmail(request.getEmail());
+        provider.setPassword(passwordEncoder.encode(request.getPassword()));
+        provider.setPhoneNumber(request.getPhoneNumber());
+        provider.setRole(USERROLE.PROVIDER);
+        provider.setBusinessName(request.getBusinessName());
+        provider.setAdress(request.getAdress());
+
+        providerRepository.save(provider);
+        String jwt = jwtService.generateToken(provider);
         return JwtAuthenticationResponse.builder().token(jwt).build();
     }
 
@@ -42,9 +95,9 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     public JwtAuthenticationResponse signin(SignInRequest request) {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword()));
-        var user = userRepository.findByEmail(request.getEmail())
+        User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("Invalid email or password"));
-        var jwt = jwtService.generateToken(user);
+        String jwt = jwtService.generateToken(user);
         return JwtAuthenticationResponse.builder().token(jwt).build();
     }
 }
