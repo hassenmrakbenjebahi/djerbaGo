@@ -1,0 +1,34 @@
+package com.example.djerbago.DTOs.responses.activity;
+
+import com.example.djerbago.DTOs.requests.activity.ProviderSummaryDto;
+import com.example.djerbago.entities.enumirations.ActivityCategory;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
+import java.util.List;
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ActivityDto {
+    private Long id;
+    private String title;
+    private String description;
+    private ActivityCategory category;
+    private Double basePrice;
+    private String currency;
+    private Integer duration;
+    private Integer maxParticipants;
+    private List<String> images;
+    private List<String> includedItems;
+    private List<String> requirements;
+    private ProviderSummaryDto provider;
+    private Boolean isActive;
+    private Double rating;
+    private Integer totalReviews;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+}

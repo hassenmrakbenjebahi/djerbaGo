@@ -1,9 +1,9 @@
 package com.example.djerbago.services.impl;
 
-import com.example.djerbago.DTOs.requests.SignInRequest;
-import com.example.djerbago.DTOs.requests.SignUpAdminRequest;
-import com.example.djerbago.DTOs.requests.SignUpProviderRequest;
-import com.example.djerbago.DTOs.requests.SignUpTouristRequest;
+import com.example.djerbago.DTOs.requests.auth.SignInRequest;
+import com.example.djerbago.DTOs.requests.auth.SignUpAdminRequest;
+import com.example.djerbago.DTOs.requests.auth.SignUpProviderRequest;
+import com.example.djerbago.DTOs.requests.auth.SignUpTouristRequest;
 import com.example.djerbago.DTOs.responses.JwtAuthenticationResponse;
 import com.example.djerbago.entities.enumirations.USERROLE;
 import com.example.djerbago.entities.users.Admin;
