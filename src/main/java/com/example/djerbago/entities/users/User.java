@@ -1,5 +1,6 @@
 package com.example.djerbago.entities.users;
 
+import com.example.djerbago.entities.Notification;
 import com.example.djerbago.entities.enumirations.USERROLE;
 import jakarta.persistence.*;
 import lombok.*;
@@ -9,6 +10,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 
 @Entity
@@ -30,6 +32,8 @@ public class User implements UserDetails {
     private USERROLE role;
     private String password;
     private String phoneNumber;
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "user")
+    private Set<Notification> notifications;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

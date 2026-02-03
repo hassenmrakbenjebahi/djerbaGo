@@ -28,6 +28,5 @@ public class SignUpProviderRequest {
     @Pattern(regexp = "\\d{8}", message = "Phone must be 8 digits")
     private String phoneNumber;
     //  Geocoordination , coordinates
-    private Double latitude;
-    private Double longitude;
+
 }
