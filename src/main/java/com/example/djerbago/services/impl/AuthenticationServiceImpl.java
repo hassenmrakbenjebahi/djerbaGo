@@ -41,7 +41,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
     @Override
-    public JwtAuthenticationResponse signupTourist(SignUpTouristRequest request) {
+    public Tourist signupTourist(SignUpTouristRequest request) {
         //  CHECK IF EMAIL ALREADY EXISTS
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
             // ✅ Throw exception - GlobalExceptionHandler will catch it!
@@ -52,15 +52,12 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         tourist.setPassword(passwordEncoder.encode(request.getPassword()));
         tourist.setPhoneNumber(request.getPhoneNumber());
         tourist.setRole(USERROLE.TOURIST);
-        touristRepository.save(tourist);
-        String jwt = jwtService.generateToken(tourist);
-        return JwtAuthenticationResponse.builder()
-                .token(jwt)
-                .build();
+       return touristRepository.save(tourist);
+
     }
 
     @Override
-    public JwtAuthenticationResponse signupAdmin(SignUpAdminRequest request) {
+    public Admin signupAdmin(SignUpAdminRequest request) {
         //  CHECK IF EMAIL ALREADY EXISTS
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
             // ✅ Throw exception - GlobalExceptionHandler will catch it!
@@ -71,15 +68,12 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         admin.setPassword(passwordEncoder.encode(request.getPassword()));
         admin.setPhoneNumber(request.getPhoneNumber());
         admin.setRole(USERROLE.ADMIN);
-        adminRepository.save(admin);
-        String jwt = jwtService.generateToken(admin);
-        return JwtAuthenticationResponse.builder()
-                .token(jwt)
-                .build();
+        return adminRepository.save(admin);
+
     }
 
     @Override
-    public JwtAuthenticationResponse signupProvider(SignUpProviderRequest request) {
+    public Provider signupProvider(SignUpProviderRequest request) {
         //  CHECK IF EMAIL ALREADY EXISTS
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
             // ✅ Throw exception - GlobalExceptionHandler will catch it!
@@ -94,11 +88,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         provider.setBusinessName(request.getBusinessName());
         provider.setAdress(request.getAdress());
 
-        providerRepository.save(provider);
-        String jwt = jwtService.generateToken(provider);
-        return JwtAuthenticationResponse.builder()
-                .token(jwt)
-                .build();
+        return providerRepository.save(provider);
+
     }
 
     @Override

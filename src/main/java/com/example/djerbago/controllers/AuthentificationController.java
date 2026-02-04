@@ -6,6 +6,9 @@ import com.example.djerbago.DTOs.requests.auth.SignUpProviderRequest;
 import com.example.djerbago.DTOs.requests.auth.SignUpTouristRequest;
 import com.example.djerbago.DTOs.responses.ApiResponse;
 import com.example.djerbago.DTOs.responses.JwtAuthenticationResponse;
+import com.example.djerbago.entities.users.Admin;
+import com.example.djerbago.entities.users.Provider;
+import com.example.djerbago.entities.users.Tourist;
 import com.example.djerbago.services.AuthenticationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -19,18 +22,18 @@ public class AuthentificationController {
     private final AuthenticationService authenticationService;
 
     @PostMapping("/sign-up/tourist")
-    public ResponseEntity<ApiResponse<JwtAuthenticationResponse>> signupTourist(@Valid @RequestBody SignUpTouristRequest tourist) {
-        JwtAuthenticationResponse response = authenticationService.signupTourist(tourist);
+    public ResponseEntity<ApiResponse<Tourist>> signupTourist(@Valid @RequestBody SignUpTouristRequest tourist) {
+        Tourist response = authenticationService.signupTourist(tourist);
         return ResponseEntity.ok(ApiResponse.success(response, "tourist added successfully"));
     }
     @PostMapping("/sign-up/admin")
-    public ResponseEntity<ApiResponse<JwtAuthenticationResponse>> signupAdmin(@Valid@RequestBody SignUpAdminRequest request) {
-        JwtAuthenticationResponse response = authenticationService.signupAdmin(request);
+    public ResponseEntity<ApiResponse<Admin>> signupAdmin(@Valid@RequestBody SignUpAdminRequest request) {
+        Admin response = authenticationService.signupAdmin(request);
         return ResponseEntity.ok(ApiResponse.success(response, "admin added successfully"));
     }
     @PostMapping("/sign-up/provider")
-    public ResponseEntity<ApiResponse<JwtAuthenticationResponse>> signupProvider(@Valid @RequestBody SignUpProviderRequest request) {
-        JwtAuthenticationResponse response = authenticationService.signupProvider(request);
+    public ResponseEntity<ApiResponse<Provider>> signupProvider(@Valid @RequestBody SignUpProviderRequest request) {
+        Provider response = authenticationService.signupProvider(request);
         return ResponseEntity.ok(ApiResponse.success(response, "provider added successfully"));
     }
 
