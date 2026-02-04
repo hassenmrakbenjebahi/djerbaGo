@@ -3,6 +3,7 @@ package com.example.djerbago.services.impl.activity;
 import com.example.djerbago.DTOs.requests.activity.CreateActivityDto;
 import com.example.djerbago.DTOs.responses.activity.ActivityDto;
 import com.example.djerbago.SecurityUtil;
+import com.example.djerbago.exceptions.ForbiddenException;
 import com.example.djerbago.entities.Activity;
 import com.example.djerbago.entities.users.Provider;
 import com.example.djerbago.exceptions.ResourceNotFoundException;
@@ -40,7 +41,7 @@ public class ActivityServiceImpl implements ActivityService {
     public Page<ActivityDto> getMyActivities(int page, int size) {
         Long currentUserId = SecurityUtil.getCurrentUserId();
         Pageable pageable = PageRequest.of(page, size);
-        Page<Activity> activities = activityRepository.findByProviderId(currentUserId, pageable);
+        Page<Activity> activities = activityRepository.findByProviderUserId(currentUserId, pageable);
         return activities.map(activityMapper::toDto);
     }
 
@@ -52,7 +53,7 @@ public class ActivityServiceImpl implements ActivityService {
                 .orElseThrow(() -> new ResourceNotFoundException("Activity", id));
 
         if (activity.getProvider().getUserId() != currentUserId) {
-            throw new RuntimeException("You do not have permission to update this activity");
+            throw new ForbiddenException("You do not have permission to update this activity", "OWNER", "OTHER_PROVIDER");
         }
 
         activity.setTitle(dto.getTitle());
@@ -77,7 +78,7 @@ public class ActivityServiceImpl implements ActivityService {
                 .orElseThrow(() -> new ResourceNotFoundException("Activity", id));
 
         if (activity.getProvider().getUserId() != currentUserId) {
-            throw new RuntimeException("You do not have permission to delete this activity");
+            throw new ForbiddenException("You do not have permission to delete this activity", "OWNER", "OTHER_PROVIDER");
         }
 
         activityRepository.delete(activity);

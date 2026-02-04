@@ -15,9 +15,9 @@ import java.util.Optional;
 @Repository
 public interface ActivityRepository extends JpaRepository<Activity, Long> {
     // Find by provider
-    List<Activity> findByProviderId(Long providerId);
+    List<Activity> findByProviderUserId(Long providerId);
 
-    Page<Activity> findByProviderId(Long providerId, Pageable pageable);
+    Page<Activity> findByProviderUserId(Long providerId, Pageable pageable);
 
     // Find active activities
     Page<Activity> findByIsActiveTrue(Pageable pageable);
@@ -38,5 +38,5 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
     Optional<Activity> findByIdWithProvider(@Param("id") Long id);
 
     // Check if provider owns activity
-    boolean existsByIdAndProviderId(Long activityId, Long providerId);
+    boolean existsByActivityIdAndProviderUserId(Long activityId, Long providerId);
 }

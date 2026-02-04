@@ -1,6 +1,5 @@
 package com.example.djerbago.controllers;
 
-import com.example.djerbago.DTOs.requests.auth.RefreshTokenRequest;
 import com.example.djerbago.DTOs.requests.auth.SignInRequest;
 import com.example.djerbago.DTOs.requests.auth.SignUpAdminRequest;
 import com.example.djerbago.DTOs.requests.auth.SignUpProviderRequest;
@@ -39,11 +38,5 @@ public class AuthentificationController {
     public ResponseEntity<ApiResponse<JwtAuthenticationResponse>> signin(@Valid @RequestBody SignInRequest request) {
         JwtAuthenticationResponse response = authenticationService.signin(request);
         return ResponseEntity.ok(ApiResponse.success(response, "sign in successful"));
-    }
-
-    @PostMapping("/refresh-token")
-    public ResponseEntity<ApiResponse<JwtAuthenticationResponse>> refreshToken(@Valid @RequestBody RefreshTokenRequest request) {
-        JwtAuthenticationResponse response = authenticationService.refreshToken(request);
-        return ResponseEntity.ok(ApiResponse.success(response, "token refreshed successfully"));
     }
 }
