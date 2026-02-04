@@ -1,5 +1,6 @@
 package com.example.djerbago.services.impl;
 
+import com.example.djerbago.DTOs.requests.auth.RefreshTokenRequest;
 import com.example.djerbago.DTOs.requests.auth.SignInRequest;
 import com.example.djerbago.DTOs.requests.auth.SignUpAdminRequest;
 import com.example.djerbago.DTOs.requests.auth.SignUpProviderRequest;
@@ -8,10 +9,12 @@ import com.example.djerbago.DTOs.responses.JwtAuthenticationResponse;
 import com.example.djerbago.entities.enumirations.USERROLE;
 import com.example.djerbago.entities.users.Admin;
 import com.example.djerbago.entities.users.Provider;
+import com.example.djerbago.entities.users.RefreshToken;
 import com.example.djerbago.entities.users.Tourist;
 import com.example.djerbago.exceptions.EmailAlreadyExistsException;
 import com.example.djerbago.repositories.AdminRepository;
 import com.example.djerbago.repositories.ProviderRepository;
+import com.example.djerbago.repositories.RefreshTokenRepository;
 import com.example.djerbago.repositories.TouristRepository;
 import com.example.djerbago.repositories.UserRepository;
 import com.example.djerbago.services.AuthenticationService;
@@ -23,6 +26,10 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import com.example.djerbago.entities.users.User;
+import com.example.djerbago.config.SecurityConstants;
+
+import java.time.Instant;
+import java.util.UUID;
 
 
 @Service
@@ -33,6 +40,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private final TouristRepository touristRepository;
     private final AdminRepository adminRepository;
     private  final ProviderRepository providerRepository;
+    private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
@@ -50,7 +58,11 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         tourist.setRole(USERROLE.TOURIST);
         touristRepository.save(tourist);
         String jwt = jwtService.generateToken(tourist);
-        return JwtAuthenticationResponse.builder().token(jwt).build();
+        RefreshToken refreshToken = createRefreshToken(tourist);
+        return JwtAuthenticationResponse.builder()
+                .token(jwt)
+                .refreshToken(refreshToken.getToken())
+                .build();
     }
 
     @Override
@@ -67,7 +79,11 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         admin.setRole(USERROLE.ADMIN);
         adminRepository.save(admin);
         String jwt = jwtService.generateToken(admin);
-        return JwtAuthenticationResponse.builder().token(jwt).build();
+        RefreshToken refreshToken = createRefreshToken(admin);
+        return JwtAuthenticationResponse.builder()
+                .token(jwt)
+                .refreshToken(refreshToken.getToken())
+                .build();
     }
 
     @Override
@@ -88,7 +104,11 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
         providerRepository.save(provider);
         String jwt = jwtService.generateToken(provider);
-        return JwtAuthenticationResponse.builder().token(jwt).build();
+        RefreshToken refreshToken = createRefreshToken(provider);
+        return JwtAuthenticationResponse.builder()
+                .token(jwt)
+                .refreshToken(refreshToken.getToken())
+                .build();
     }
 
     @Override
@@ -98,6 +118,43 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("Invalid email or password"));
         String jwt = jwtService.generateToken(user);
-        return JwtAuthenticationResponse.builder().token(jwt).build();
+        RefreshToken refreshToken = createRefreshToken(user);
+        return JwtAuthenticationResponse.builder()
+                .token(jwt)
+                .refreshToken(refreshToken.getToken())
+                .build();
+    }
+
+    @Override
+    public JwtAuthenticationResponse refreshToken(RefreshTokenRequest request) {
+        return refreshTokenRepository.findByToken(request.getRefreshToken())
+                .map(this::verifyExpiration)
+                .map(RefreshToken::getUser)
+                .map(user -> {
+                    String token = jwtService.generateToken(user);
+                    return JwtAuthenticationResponse.builder()
+                            .token(token)
+                            .refreshToken(request.getRefreshToken())
+                            .build();
+                })
+                .orElseThrow(() -> new RuntimeException("Refresh token is not in database!"));
+    }
+
+    public RefreshToken createRefreshToken(User user) {
+        refreshTokenRepository.deleteByUser(user);
+        RefreshToken refreshToken = RefreshToken.builder()
+                .user(user)
+                .token(UUID.randomUUID().toString())
+                .expiryDate(Instant.now().plusMillis(SecurityConstants.REFRESH_TOKEN_EXPIRATION))
+                .build();
+        return refreshTokenRepository.save(refreshToken);
+    }
+
+    public RefreshToken verifyExpiration(RefreshToken token) {
+        if (token.getExpiryDate().compareTo(Instant.now()) < 0) {
+            refreshTokenRepository.delete(token);
+            throw new RuntimeException("Refresh token was expired. Please make a new signin request");
+        }
+        return token;
     }
 }

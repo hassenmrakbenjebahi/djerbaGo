@@ -12,4 +12,5 @@ public interface AuthenticationService {
     JwtAuthenticationResponse signupProvider(SignUpProviderRequest request);
 
     JwtAuthenticationResponse signin(SignInRequest request);
+    JwtAuthenticationResponse refreshToken(com.example.djerbago.DTOs.requests.auth.RefreshTokenRequest request);
 }
