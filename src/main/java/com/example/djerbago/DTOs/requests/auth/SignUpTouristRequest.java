@@ -1,4 +1,4 @@
-package com.example.djerbago.DTOs.requests;
+package com.example.djerbago.DTOs.requests.auth;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

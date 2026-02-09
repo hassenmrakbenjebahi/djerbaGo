@@ -3,7 +3,7 @@ package com.example.djerbago.exceptions;
 import lombok.Getter;
 
 @Getter
-class ForbiddenException extends RuntimeException {
+public class ForbiddenException extends RuntimeException {
     private final String requiredRole;
     private final String currentRole;
 

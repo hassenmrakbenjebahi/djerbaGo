@@ -3,7 +3,7 @@ package com.example.djerbago.exceptions;
 import lombok.Getter;
 
 @Getter
-class BusinessException extends RuntimeException {
+public class BusinessException extends RuntimeException {
     private final String code;
     private final String suggestion;
 

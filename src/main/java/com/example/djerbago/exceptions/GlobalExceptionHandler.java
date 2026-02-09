@@ -14,7 +14,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -204,8 +206,7 @@ public class GlobalExceptionHandler {
     // ==================== SERVER ERRORS (500) ====================
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleGenericException(Exception ex) {
-        // Log the full exception for debugging
-        ex.printStackTrace();
+        log.error("Unhandled exception occurred: ", ex);
 
         ApiError error = ApiError.builder()
                 .code("INTERNAL_SERVER_ERROR")

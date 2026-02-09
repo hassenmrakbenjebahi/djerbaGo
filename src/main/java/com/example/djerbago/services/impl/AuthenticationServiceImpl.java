@@ -1,9 +1,9 @@
 package com.example.djerbago.services.impl;
 
-import com.example.djerbago.DTOs.requests.SignInRequest;
-import com.example.djerbago.DTOs.requests.SignUpAdminRequest;
-import com.example.djerbago.DTOs.requests.SignUpProviderRequest;
-import com.example.djerbago.DTOs.requests.SignUpTouristRequest;
+import com.example.djerbago.DTOs.requests.auth.SignInRequest;
+import com.example.djerbago.DTOs.requests.auth.SignUpAdminRequest;
+import com.example.djerbago.DTOs.requests.auth.SignUpProviderRequest;
+import com.example.djerbago.DTOs.requests.auth.SignUpTouristRequest;
 import com.example.djerbago.DTOs.responses.JwtAuthenticationResponse;
 import com.example.djerbago.entities.enumirations.USERROLE;
 import com.example.djerbago.entities.users.Admin;
@@ -25,6 +25,7 @@ import org.springframework.stereotype.Service;
 import com.example.djerbago.entities.users.User;
 
 
+
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -37,7 +38,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
     @Override
-    public JwtAuthenticationResponse signupTourist(SignUpTouristRequest request) {
+    public Tourist signupTourist(SignUpTouristRequest request) {
         //  CHECK IF EMAIL ALREADY EXISTS
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
             // ✅ Throw exception - GlobalExceptionHandler will catch it!
@@ -48,13 +49,12 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         tourist.setPassword(passwordEncoder.encode(request.getPassword()));
         tourist.setPhoneNumber(request.getPhoneNumber());
         tourist.setRole(USERROLE.TOURIST);
-        touristRepository.save(tourist);
-        String jwt = jwtService.generateToken(tourist);
-        return JwtAuthenticationResponse.builder().token(jwt).build();
+       return touristRepository.save(tourist);
+
     }
 
     @Override
-    public JwtAuthenticationResponse signupAdmin(SignUpAdminRequest request) {
+    public Admin signupAdmin(SignUpAdminRequest request) {
         //  CHECK IF EMAIL ALREADY EXISTS
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
             // ✅ Throw exception - GlobalExceptionHandler will catch it!
@@ -65,13 +65,12 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         admin.setPassword(passwordEncoder.encode(request.getPassword()));
         admin.setPhoneNumber(request.getPhoneNumber());
         admin.setRole(USERROLE.ADMIN);
-        adminRepository.save(admin);
-        String jwt = jwtService.generateToken(admin);
-        return JwtAuthenticationResponse.builder().token(jwt).build();
+        return adminRepository.save(admin);
+
     }
 
     @Override
-    public JwtAuthenticationResponse signupProvider(SignUpProviderRequest request) {
+    public Provider signupProvider(SignUpProviderRequest request) {
         //  CHECK IF EMAIL ALREADY EXISTS
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
             // ✅ Throw exception - GlobalExceptionHandler will catch it!
@@ -86,9 +85,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         provider.setBusinessName(request.getBusinessName());
         provider.setAdress(request.getAdress());
 
-        providerRepository.save(provider);
-        String jwt = jwtService.generateToken(provider);
-        return JwtAuthenticationResponse.builder().token(jwt).build();
+        return providerRepository.save(provider);
+
     }
 
     @Override
@@ -98,6 +96,9 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("Invalid email or password"));
         String jwt = jwtService.generateToken(user);
-        return JwtAuthenticationResponse.builder().token(jwt).build();
+        return JwtAuthenticationResponse.builder()
+                .token(jwt)
+                .build();
     }
+
 }

@@ -3,13 +3,20 @@ package com.example.djerbago.entities;
 import com.example.djerbago.entities.enumirations.ActivityCategory;
 import com.example.djerbago.entities.users.Provider;
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Currency;
 import java.util.List;
 import java.util.Set;
 @Entity
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class Activity {
     @Id
     @GeneratedValue(strategy= GenerationType.IDENTITY)
@@ -24,7 +31,7 @@ public class Activity {
     @Column(nullable = false, precision = 10, scale = 2)
     private Double basePrice;
     @Column(length = 3)
-    private Currency currency = Currency.getInstance("EUR");
+    private String currency ="EUR";
     private Integer duration;
     private Integer maxParticipants;
     @ElementCollection
