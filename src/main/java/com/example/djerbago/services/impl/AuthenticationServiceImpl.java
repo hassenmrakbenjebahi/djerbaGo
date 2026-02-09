@@ -23,10 +23,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import com.example.djerbago.entities.users.User;
-import com.example.djerbago.config.SecurityConstants;
 
-import java.time.Instant;
-import java.util.UUID;
 
 
 @Service
