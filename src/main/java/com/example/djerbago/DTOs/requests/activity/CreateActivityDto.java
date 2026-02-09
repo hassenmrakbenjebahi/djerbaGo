@@ -3,6 +3,7 @@ package com.example.djerbago.DTOs.requests.activity;
 import com.example.djerbago.entities.enumirations.ActivityCategory;
 import jakarta.validation.constraints.*;
 import lombok.Data;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -35,7 +36,7 @@ public class CreateActivityDto {
     private Integer maxParticipants;
 
     @Size(max = 10, message = "Maximum 10 images allowed")
-    private List<String> images;
+    private List<MultipartFile> imageFiles;
 
     private List<String> includedItems;
 

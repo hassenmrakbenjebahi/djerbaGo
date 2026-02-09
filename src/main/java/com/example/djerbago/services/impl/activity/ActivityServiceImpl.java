@@ -10,6 +10,7 @@ import com.example.djerbago.exceptions.ResourceNotFoundException;
 import com.example.djerbago.repositories.ActivityRepository;
 import com.example.djerbago.repositories.ProviderRepository;
 import com.example.djerbago.services.ActivityService;
+import com.example.djerbago.services.FileUploadService;
 import lombok.RequiredArgsConstructor;
 import com.example.djerbago.mapper.ActivityMapper;
 import org.springframework.data.domain.Page;
@@ -18,12 +19,15 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class ActivityServiceImpl implements ActivityService {
     private final ActivityRepository activityRepository;
     private final ProviderRepository providerRepository;
     private final ActivityMapper activityMapper;
+    private final FileUploadService fileUploadService;
 
     @Override
     @Transactional
@@ -33,6 +37,10 @@ public class ActivityServiceImpl implements ActivityService {
                 .orElseThrow(() -> new ResourceNotFoundException("Provider", currentUserId));
 
         Activity activity = activityMapper.toEntity(dto, provider);
+        
+        List<String> imagePaths = fileUploadService.uploadFiles(dto.getImageFiles());
+        activity.setImages(imagePaths);
+
         Activity savedActivity = activityRepository.save(activity);
         return activityMapper.toDto(savedActivity);
     }
@@ -62,7 +70,12 @@ public class ActivityServiceImpl implements ActivityService {
         activity.setBasePrice(dto.getBasePrice());
         activity.setDuration(dto.getDuration());
         activity.setMaxParticipants(dto.getMaxParticipants());
-        activity.setImages(dto.getImages());
+        
+        if (dto.getImageFiles() != null && !dto.getImageFiles().isEmpty()) {
+            List<String> imagePaths = fileUploadService.uploadFiles(dto.getImageFiles());
+            activity.setImages(imagePaths);
+        }
+        
         activity.setIncludedItems(dto.getIncludedItems());
         activity.setRequirements(dto.getRequirements());
 

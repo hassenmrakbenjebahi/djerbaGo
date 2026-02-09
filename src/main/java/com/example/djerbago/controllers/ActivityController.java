@@ -17,9 +17,9 @@ import org.springframework.web.bind.annotation.*;
 public class ActivityController {
     private final ActivityService activityService;
 
-    @PostMapping
+    @PostMapping(consumes = {"multipart/form-data"})
     @PreAuthorize("hasAuthority('PROVIDER')")
-    public ResponseEntity<ApiResponse<ActivityDto>> createActivity(@Valid @RequestBody CreateActivityDto dto) {
+    public ResponseEntity<ApiResponse<ActivityDto>> createActivity(@Valid @ModelAttribute CreateActivityDto dto) {
         ActivityDto activity = activityService.createActivity(dto);
         return ResponseEntity.ok(ApiResponse.success(activity, "Activity created successfully"));
     }
@@ -33,11 +33,11 @@ public class ActivityController {
         return ResponseEntity.ok(ApiResponse.success(activities, "Your activities retrieved successfully"));
     }
 
-    @PutMapping("/{id}")
+    @PutMapping(value = "/{id}", consumes = {"multipart/form-data"})
     @PreAuthorize("hasAuthority('PROVIDER')")
     public ResponseEntity<ApiResponse<ActivityDto>> updateActivity(
             @PathVariable Long id,
-            @Valid @RequestBody CreateActivityDto dto) {
+            @Valid @ModelAttribute CreateActivityDto dto) {
         ActivityDto activity = activityService.updateActivity(id, dto);
         return ResponseEntity.ok(ApiResponse.success(activity, "Activity updated successfully"));
     }

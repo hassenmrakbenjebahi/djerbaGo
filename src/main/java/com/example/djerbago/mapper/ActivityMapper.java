@@ -24,7 +24,6 @@ public class ActivityMapper {
                 .basePrice(dto.getBasePrice())
                 .duration(dto.getDuration())
                 .maxParticipants(dto.getMaxParticipants())
-                .images(dto.getImages())
                 .includedItems(dto.getIncludedItems())
                 .requirements(dto.getRequirements())
                 .provider(provider)
