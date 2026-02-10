@@ -25,7 +25,7 @@ public class SignUpProviderRequest {
     private String licenseNumber;
     @NotBlank(message = "adress is mandatory")
     private String adress;
-    @Pattern(regexp = "\\d{8}", message = "Phone must be 8 digits")
+    @Pattern(regexp = "^\\+?[1-9]\\d{1,14}$", message = "Phone must be E.164 (e.g., +21655682727)")
     private String phoneNumber;
     //  Geocoordination , coordinates
 
