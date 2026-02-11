@@ -21,7 +21,7 @@ public class SignUpAdminRequest {
     private String password;
     @NotBlank(message = "fullname is mandatory")
     private String fullName;
-    @Pattern(regexp = "\\d{8}", message = "Phone must be 8 digits")
+    @Pattern(regexp = "^\\+?[1-9]\\d{1,14}$", message = "Phone must be E.164 (e.g., +21655682727)")
     @NotBlank(message = "phone number is mandatory")
     private String phoneNumber;
 }

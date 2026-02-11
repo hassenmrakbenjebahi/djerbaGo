@@ -15,4 +15,8 @@ public interface AuthenticationService {
     Provider signupProvider(SignUpProviderRequest request);
 
     JwtAuthenticationResponse signin(SignInRequest request);
+
+    void sendPhoneVerificationCode(String email);
+
+    void confirmPhoneVerificationCode(String email, String code);
 }
