@@ -2,37 +2,80 @@ package com.example.djerbago.entities;
 
 import com.example.djerbago.entities.enumirations.BookingStatus;
 import com.example.djerbago.entities.enumirations.PaymentStatus;
-import com.example.djerbago.entities.users.Provider;
 import com.example.djerbago.entities.users.Tourist;
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-import java.sql.Time;
-import java.util.Date;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Set;
 
 @Entity
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class Booking {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long BookingId;
+    private Long bookingId;
+
+    @Column(unique = true, nullable = false)
     private String bookingReference;
 
-    private Date activityDate;
-    private Time activityTime;
+    @Column(nullable = false)
     private Integer participants;
-    private Double totalPrice;
+
+    @Column(nullable = false)
+    private Integer numberOfUnits = 1;
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal totalPrice;
+
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private BookingStatus status;
-    private Date createdAt;
-    private Date confirmedAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private PaymentStatus paymentStatus;
+
     private String specialRequests;
-    @ManyToOne
+
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "tourist_id")
     private Tourist tourist;
-    @ManyToOne
+
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "activity_id")
     private Activity activity;
-    @ManyToOne
-    private Provider provider;
+
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "availability_slot_id")
+    private AvailabilitySlot availabilitySlot;
+
     @OneToMany(mappedBy = "booking", cascade = CascadeType.ALL)
     private Set<Payment> payments;
+
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @Column(nullable = false)
+    private LocalDateTime updatedAt;
+
+    private LocalDateTime confirmedAt;
+
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
 }

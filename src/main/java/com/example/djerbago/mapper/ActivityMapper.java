@@ -4,6 +4,7 @@ import com.example.djerbago.DTOs.requests.activity.CreateActivityDto;
 import com.example.djerbago.DTOs.requests.activity.ProviderSummaryDto;
 import com.example.djerbago.DTOs.responses.activity.ActivityDto;
 import com.example.djerbago.entities.Activity;
+import com.example.djerbago.entities.enumirations.PricingType;
 import com.example.djerbago.entities.users.Provider;
 import org.springframework.stereotype.Component;
 
@@ -21,6 +22,8 @@ public class ActivityMapper {
                 .title(dto.getTitle())
                 .description(dto.getDescription())
                 .category(dto.getCategory())
+                .pricingType(dto.getPricingType() != null ? dto.getPricingType() : PricingType.PER_PERSON)
+                .maxParticipantsPerUnit(dto.getMaxParticipantsPerUnit() != null ? dto.getMaxParticipantsPerUnit() : 1)
                 .basePrice(dto.getBasePrice())
                 .duration(dto.getDuration())
                 .maxParticipants(dto.getMaxParticipants())
@@ -45,6 +48,8 @@ public class ActivityMapper {
                 .title(activity.getTitle())
                 .description(activity.getDescription())
                 .category(activity.getCategory())
+                .pricingType(activity.getPricingType())
+                .maxParticipantsPerUnit(activity.getMaxParticipantsPerUnit())
                 .basePrice(activity.getBasePrice())
                 .currency(activity.getCurrency())
                 .duration(activity.getDuration())

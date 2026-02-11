@@ -1,10 +1,12 @@
 package com.example.djerbago.DTOs.requests.activity;
 
 import com.example.djerbago.entities.enumirations.ActivityCategory;
+import com.example.djerbago.entities.enumirations.PricingType;
 import jakarta.validation.constraints.*;
 import lombok.Data;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Data
@@ -19,11 +21,17 @@ public class CreateActivityDto {
 
     @NotNull(message = "Category is required")
     private ActivityCategory category;
+    
+    @NotNull(message = "Pricing type is required")
+    private PricingType pricingType;
+
+    @Min(value = 1, message = "Max participants per unit must be at least 1")
+    private Integer maxParticipantsPerUnit;
 
     @NotNull(message = "Base price is required")
     @DecimalMin(value = "0.01", message = "Price must be greater than 0")
     @DecimalMax(value = "10000.00", message = "Price must not exceed 10,000")
-    private Double basePrice;
+    private BigDecimal basePrice;
 
     @NotNull(message = "Duration is required")
     @Min(value = 15, message = "Duration must be at least 15 minutes")
