@@ -1,21 +1,32 @@
 package com.example.djerbago.entities;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-import java.sql.Time;
-import java.util.Date;
+import java.time.LocalTime;
 
 @Entity
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class AvailabilitySlot {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long AvailabilitySlotId;
-    private Date date;
-    private Time startTime;
-    private Time endTime;
-    private Integer availableSpots;
-    private Integer bookedSpots;
-    private Boolean isAvailable;
-    @ManyToOne
+    private Long availabilitySlotId;
+    
+    private LocalTime startTime;
+    private LocalTime endTime;
+    
+    private Integer capacity;
+
+    @Version
+    private Long version;
+
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "activity_id")
     private Activity activity;
 }

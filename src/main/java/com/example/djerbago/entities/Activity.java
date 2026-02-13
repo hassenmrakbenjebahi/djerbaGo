@@ -1,6 +1,7 @@
 package com.example.djerbago.entities;
 
 import com.example.djerbago.entities.enumirations.ActivityCategory;
+import com.example.djerbago.entities.enumirations.PricingType;
 import com.example.djerbago.entities.users.Provider;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -8,6 +9,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,8 +30,15 @@ public class Activity {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ActivityCategory category;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private PricingType pricingType = PricingType.PER_PERSON;
+
+    @Column(nullable = false)
+    private Integer maxParticipantsPerUnit = 1;
+
     @Column(nullable = false, precision = 10, scale = 2)
-    private Double basePrice;
+    private BigDecimal basePrice;
     @Column(length = 3)
     private String currency ="EUR";
     private Integer duration;
@@ -47,7 +56,6 @@ public class Activity {
     @Column(name = "requirement")
     private List<String> requirements = new ArrayList<>();
     private Boolean isActive = true;
-    @Column(precision = 3, scale = 2)
     private Double rating =0.0;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "provider_id", nullable = false)

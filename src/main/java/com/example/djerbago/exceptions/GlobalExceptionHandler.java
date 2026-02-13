@@ -80,6 +80,26 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.error("Authentication required", List.of(error), metadata));
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ApiResponse<Void>> verificationAccount(IllegalArgumentException ex) {
+        ApiError error = ApiError.builder()
+                .code("UNAUTHORIZED")
+                .message(ex.getMessage())
+                .build();
+
+        Map<String, Object> metadata = Map.of(
+                "errorType", "AUTHENTICATION_ERROR",
+                "statusCode", 401,
+                "hint", "Please verify your account to access this resource"
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(ApiResponse.error("Authentication required", List.of(error), metadata));
+    }
+
+
+
     // ==================== AUTHORIZATION ERRORS (403) ====================
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiResponse<Void>> handleAccessDenied(AccessDeniedException ex) {
