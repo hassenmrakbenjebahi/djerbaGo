@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -36,8 +37,10 @@ public class AvailabilityController {
     }
 
     @GetMapping("/slots/{slotId}/remaining")
-    public ResponseEntity<ApiResponse<Integer>> getRemainingSpots(@PathVariable Long slotId) {
-        int remaining = availabilityService.calculateRemainingSpots(slotId);
+    public ResponseEntity<ApiResponse<Integer>> getRemainingSpots(
+            @PathVariable Long slotId,
+            @RequestParam LocalDate date) {
+        int remaining = availabilityService.calculateRemainingSpots(slotId, date);
         return ResponseEntity.ok(ApiResponse.success(remaining, "Remaining spots calculated successfully"));
     }
 }

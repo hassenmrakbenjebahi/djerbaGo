@@ -20,7 +20,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -36,12 +38,23 @@ public class BookingServiceImpl implements BookingService {
     @Override
     @Transactional
     public BookingResponseDto createBooking(BookingRequestDto request, Tourist tourist) {
-        AvailabilitySlot slot = availabilitySlotRepository.findById(request.getAvailabilitySlotId())
+        // 1. Business Validation: Date must be in the future
+        if (request.getDate().isBefore(LocalDate.now())) {
+            throw new BusinessException("INVALID_DATE", "Cannot book for a past date", "Choose a future date");
+        }
+
+        // 2. Fetch with Pessimistic Lock to prevent race conditions during capacity check
+        AvailabilitySlot slot = availabilitySlotRepository.findByIdWithLock(request.getAvailabilitySlotId())
                 .orElseThrow(() -> new ResourceNotFoundException("Availability slot not found with id: " + request.getAvailabilitySlotId()));
 
         Activity activity = slot.getActivity();
 
-        // Capacity checks
+        // 3. Business Validation: Activity must be active
+        if (!activity.getIsActive()) {
+            throw new BusinessException("ACTIVITY_INACTIVE", "This activity is currently not available for booking", "Choose another activity");
+        }
+
+        // 4. Capacity checks
         int participants = request.getParticipants();
         int numberOfUnits = request.getNumberOfUnits() != null ? request.getNumberOfUnits() : 1;
 
@@ -66,7 +79,7 @@ public class BookingServiceImpl implements BookingService {
 
         // Check remaining capacity on the slot
         int alreadyBooked = bookingRepository
-                .findByAvailabilitySlotAvailabilitySlotIdAndStatusNot(slot.getAvailabilitySlotId(), BookingStatus.CANCELLED)
+                .findByAvailabilitySlotAvailabilitySlotIdAndBookingDateAndStatusNot(slot.getAvailabilitySlotId(), request.getDate(), BookingStatus.CANCELLED)
                 .stream()
                 .mapToInt(Booking::getParticipants)
                 .sum();
@@ -85,7 +98,8 @@ public class BookingServiceImpl implements BookingService {
 
         // Build booking
         Booking booking = Booking.builder()
-                .bookingReference(generateReference())
+                .bookingReference(generateReference(activity.getActivityId(), request.getDate()))
+                .bookingDate(request.getDate())
                 .participants(participants)
                 .numberOfUnits(numberOfUnits)
                 .totalPrice(totalPrice)
@@ -131,14 +145,24 @@ public class BookingServiceImpl implements BookingService {
     public void cancelBooking(String reference, Long userId) {
         Booking booking = bookingRepository.findByBookingReference(reference)
                 .orElseThrow(() -> new ResourceNotFoundException("Booking not found with reference: " + reference));
-        // Optional: verify that userId is the owner (tourist) or provider; skipping for brevity
+        
+        // Validation: Cannot cancel past bookings or already cancelled ones
+        if (booking.getBookingDate().isBefore(LocalDate.now())) {
+            throw new BusinessException("CANCEL_FORBIDDEN", "Cannot cancel a past booking", "Contact support for assistance");
+        }
+        if (booking.getStatus() == BookingStatus.CANCELLED) {
+            throw new BusinessException("ALREADY_CANCELLED", "This booking is already cancelled", "");
+        }
+
         booking.setStatus(BookingStatus.CANCELLED);
         booking.setUpdatedAt(LocalDateTime.now());
         bookingRepository.save(booking);
     }
 
-    private String generateReference() {
-        return UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase();
+    private String generateReference(Long activityId, LocalDate date) {
+        String datePart = date.format(DateTimeFormatter.ofPattern("yyyyMMdd"));
+        String randomPart = UUID.randomUUID().toString().substring(0, 4).toUpperCase();
+        return String.format("DG-%s-%d-%s", datePart, activityId, randomPart);
     }
 
     private BookingResponseDto toResponseDto(Booking b) {
@@ -147,7 +171,7 @@ public class BookingServiceImpl implements BookingService {
                 .bookingReference(b.getBookingReference())
                 .activityId(b.getActivity().getActivityId())
                 .activityTitle(b.getActivity().getTitle())
-                .date(b.getAvailabilitySlot().getDate())
+                .date(b.getBookingDate())
                 .startTime(b.getAvailabilitySlot().getStartTime())
                 .participants(b.getParticipants())
                 .numberOfUnits(b.getNumberOfUnits())

@@ -4,6 +4,7 @@ import com.example.djerbago.DTOs.requests.activity.CreateAvailabilitySlotDto;
 import com.example.djerbago.DTOs.responses.activity.AvailabilitySlotDto;
 import com.example.djerbago.entities.Activity;
 import com.example.djerbago.entities.AvailabilitySlot;
+import com.example.djerbago.entities.Booking;
 import com.example.djerbago.entities.enumirations.BookingStatus;
 import com.example.djerbago.exceptions.ResourceNotFoundException;
 import com.example.djerbago.repositories.ActivityRepository;
@@ -35,7 +36,6 @@ public class AvailabilityServiceImpl implements AvailabilityService {
         List<AvailabilitySlot> availabilitySlots = slots.stream()
                 .map(dto -> AvailabilitySlot.builder()
                         .activity(activity)
-                        .date(dto.getDate())
                         .startTime(dto.getStartTime())
                         .endTime(dto.getEndTime())
                         .capacity(dto.getCapacity())
@@ -47,21 +47,20 @@ public class AvailabilityServiceImpl implements AvailabilityService {
 
     @Override
     public List<AvailabilitySlotDto> getAvailableSlotsForActivity(Long activityId) {
-        return availabilitySlotRepository.findByActivityActivityIdAndDateGreaterThanEqual(activityId, LocalDate.now())
+        return availabilitySlotRepository.findByActivityActivityId(activityId)
                 .stream()
                 .map(this::mapToDto)
                 .collect(Collectors.toList());
     }
 
     @Override
-    public int calculateRemainingSpots(Long slotId) {
+    public int calculateRemainingSpots(Long slotId, LocalDate date) {
         AvailabilitySlot slot = availabilitySlotRepository.findById(slotId)
                 .orElseThrow(() -> new ResourceNotFoundException("Availability slot not found"));
 
-        int bookedSpots = bookingRepository.findAll().stream()
-                .filter(b -> b.getAvailabilitySlot().getAvailabilitySlotId().equals(slotId))
-                .filter(b -> b.getStatus() != BookingStatus.CANCELLED)
-                .mapToInt(b -> b.getParticipants())
+        int bookedSpots = bookingRepository.findByAvailabilitySlotAvailabilitySlotIdAndBookingDateAndStatusNot(slotId, date, BookingStatus.CANCELLED)
+                .stream()
+                .mapToInt(Booking::getParticipants)
                 .sum();
 
         return slot.getCapacity() - bookedSpots;
@@ -70,11 +69,9 @@ public class AvailabilityServiceImpl implements AvailabilityService {
     private AvailabilitySlotDto mapToDto(AvailabilitySlot slot) {
         return AvailabilitySlotDto.builder()
                 .id(slot.getAvailabilitySlotId())
-                .date(slot.getDate())
                 .startTime(slot.getStartTime())
                 .endTime(slot.getEndTime())
                 .capacity(slot.getCapacity())
-                .remainingSpots(calculateRemainingSpots(slot.getAvailabilitySlotId()))
                 .build();
     }
 }

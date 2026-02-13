@@ -10,6 +10,7 @@ import com.example.djerbago.entities.users.Admin;
 import com.example.djerbago.entities.users.Provider;
 import com.example.djerbago.entities.users.Tourist;
 import com.example.djerbago.exceptions.EmailAlreadyExistsException;
+import com.example.djerbago.exceptions.UnauthorizedException;
 import com.example.djerbago.repositories.AdminRepository;
 import com.example.djerbago.repositories.ProviderRepository;
 import com.example.djerbago.repositories.TouristRepository;
@@ -112,7 +113,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("Invalid email or password"));
         if (!user.isPhoneVerified()) {
-            throw new IllegalStateException("Phone number not verified. Please verify to sign in.");
+            throw new UnauthorizedException("Phone number not verified. Please verify to sign in.");
         }
         String jwt = jwtService.generateToken(user);
         return JwtAuthenticationResponse.builder()

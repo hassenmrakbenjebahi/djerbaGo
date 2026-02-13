@@ -10,6 +10,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Set;
 
@@ -25,6 +26,9 @@ public class Booking {
 
     @Column(unique = true, nullable = false)
     private String bookingReference;
+
+    @Column(nullable = false)
+    private LocalDate bookingDate;
 
     @Column(nullable = false)
     private Integer participants;
