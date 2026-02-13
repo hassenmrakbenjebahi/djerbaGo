@@ -3,12 +3,16 @@ package com.example.djerbago.DTOs.requests.activity;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import lombok.Data;
 
 @Data
 public class BookingRequestDto {
-    @NotNull(message = "Availability slot ID is required")
+    private Long activityId;
+
     private Long availabilitySlotId;
+
+    private LocalTime suggestedTime;
 
     @NotNull(message = "Date is required")
     private LocalDate date;

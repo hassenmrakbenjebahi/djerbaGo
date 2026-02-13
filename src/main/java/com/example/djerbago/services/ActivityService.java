@@ -9,4 +9,8 @@ public interface ActivityService {
     Page<ActivityDto> getMyActivities(int page, int size);
     ActivityDto updateActivity(Long id, CreateActivityDto dto);
     void deleteActivity(Long id);
+    Page<ActivityDto> getAllActiveActivities(int page, int size);
+    Page<ActivityDto> getActivitiesByCategory(String category, int page, int size);
+    Page<ActivityDto> searchActivities(String keyword, int page, int size);
+    ActivityDto getActivityById(Long id);
 }

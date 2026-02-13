@@ -44,6 +44,7 @@ public class SecurityConfiguration {
                         // Public endpoints
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/uploads/**").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/activities/**").permitAll()
                         // All other endpoints require authentication
                         .anyRequest().authenticated()
                 )

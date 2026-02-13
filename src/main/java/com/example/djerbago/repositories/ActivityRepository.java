@@ -25,6 +25,12 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
     // Find by category
     Page<Activity> findByCategoryAndIsActiveTrue(ActivityCategory category, Pageable pageable);
 
+    // Search by title or description
+    @Query("SELECT a FROM Activity a WHERE a.isActive = true AND " +
+           "(LOWER(a.title) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
+           "LOWER(a.description) LIKE LOWER(CONCAT('%', :keyword, '%')))")
+    Page<Activity> search(@Param("keyword") String keyword, Pageable pageable);
+
     // Find by price range
     @Query("SELECT a FROM Activity a WHERE a.isActive = true AND a.basePrice BETWEEN :minPrice AND :maxPrice")
     Page<Activity> findByPriceRange(

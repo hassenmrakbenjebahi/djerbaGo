@@ -11,6 +11,7 @@ import com.example.djerbago.repositories.ActivityRepository;
 import com.example.djerbago.repositories.ProviderRepository;
 import com.example.djerbago.services.ActivityService;
 import com.example.djerbago.services.FileUploadService;
+import com.example.djerbago.entities.enumirations.ActivityCategory;
 import lombok.RequiredArgsConstructor;
 import com.example.djerbago.mapper.ActivityMapper;
 import org.springframework.data.domain.Page;
@@ -78,6 +79,7 @@ public class ActivityServiceImpl implements ActivityService {
         
         activity.setIncludedItems(dto.getIncludedItems());
         activity.setRequirements(dto.getRequirements());
+        activity.setAllowTimeSuggestions(dto.getAllowTimeSuggestions() != null ? dto.getAllowTimeSuggestions() : false);
 
         Activity updatedActivity = activityRepository.save(activity);
         return activityMapper.toDto(updatedActivity);
@@ -95,5 +97,31 @@ public class ActivityServiceImpl implements ActivityService {
         }
 
         activityRepository.delete(activity);
+    }
+
+    @Override
+    public Page<ActivityDto> getAllActiveActivities(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return activityRepository.findByIsActiveTrue(pageable).map(activityMapper::toDto);
+    }
+
+    @Override
+    public Page<ActivityDto> getActivitiesByCategory(String category, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        ActivityCategory activityCategory = ActivityCategory.valueOf(category.toUpperCase());
+        return activityRepository.findByCategoryAndIsActiveTrue(activityCategory, pageable).map(activityMapper::toDto);
+    }
+
+    @Override
+    public Page<ActivityDto> searchActivities(String keyword, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return activityRepository.search(keyword, pageable).map(activityMapper::toDto);
+    }
+
+    @Override
+    public ActivityDto getActivityById(Long id) {
+        Activity activity = activityRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Activity", id));
+        return activityMapper.toDto(activity);
     }
 }

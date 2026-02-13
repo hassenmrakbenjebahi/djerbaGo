@@ -56,6 +56,7 @@ public class Activity {
     @Column(name = "requirement")
     private List<String> requirements = new ArrayList<>();
     private Boolean isActive = true;
+    private Boolean allowTimeSuggestions = false;
     private Double rating =0.0;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "provider_id", nullable = false)
