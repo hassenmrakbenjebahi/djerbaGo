@@ -12,4 +12,5 @@ public interface BookingService {
     List<BookingResponseDto> getTouristBookings(Long touristId);
     List<BookingResponseDto> getProviderBookings(Long providerId);
     void cancelBooking(String reference, Long userId);
+    void completeBooking(String reference, Long providerId);
 }

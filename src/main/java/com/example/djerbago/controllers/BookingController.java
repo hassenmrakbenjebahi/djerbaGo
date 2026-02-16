@@ -65,4 +65,12 @@ public class BookingController {
         bookingService.cancelBooking(reference, currentUserId);
         return ResponseEntity.ok(ApiResponse.success("Booking cancelled successfully"));
     }
+
+    @PostMapping("/{reference}/complete")
+    @PreAuthorize("hasAuthority('PROVIDER')")
+    public ResponseEntity<ApiResponse<Void>> completeBooking(@PathVariable String reference) {
+        Long currentUserId = SecurityUtil.getCurrentUserId();
+        bookingService.completeBooking(reference, currentUserId);
+        return ResponseEntity.ok(ApiResponse.success("Booking completed successfully"));
+    }
 }

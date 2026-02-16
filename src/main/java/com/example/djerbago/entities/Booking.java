@@ -40,6 +40,18 @@ public class Booking {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal totalPrice;
 
+    @Column(precision = 10, scale = 2)
+    private BigDecimal depositAmount;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal remainingAmount;
+
+    @Column(precision = 5, scale = 2)
+    private BigDecimal platformCommissionRate; // e.g., 0.10 for 10%
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal platformCommissionAmount;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private BookingStatus status;
