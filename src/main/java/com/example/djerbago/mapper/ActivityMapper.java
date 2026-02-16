@@ -6,10 +6,14 @@ import com.example.djerbago.DTOs.responses.activity.ActivityDto;
 import com.example.djerbago.entities.Activity;
 import com.example.djerbago.entities.enumirations.PricingType;
 import com.example.djerbago.entities.users.Provider;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 public class ActivityMapper {
+    
+    private final com.example.djerbago.repositories.ReviewRepository reviewRepository;
     /**
      * Convert CreateActivityDto to Activity entity
      */
@@ -62,6 +66,7 @@ public class ActivityMapper {
                 .isActive(activity.getIsActive())
                 .allowTimeSuggestions(activity.getAllowTimeSuggestions())
                 .rating(activity.getRating())
+                .totalReviews(reviewRepository.countByActivityId(activity.getActivityId()).intValue())
                 .createdAt(activity.getCreatedAt())
                 .updatedAt(activity.getUpdatedAt())
                 .build();
