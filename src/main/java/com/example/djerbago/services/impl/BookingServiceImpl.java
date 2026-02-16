@@ -43,11 +43,27 @@ public class BookingServiceImpl implements BookingService {
             throw new BusinessException("INVALID_DATE", "Cannot book for a past date", "Choose a future date");
         }
 
-        // 2. Fetch with Pessimistic Lock to prevent race conditions during capacity check
-        AvailabilitySlot slot = availabilitySlotRepository.findByIdWithLock(request.getAvailabilitySlotId())
-                .orElseThrow(() -> new ResourceNotFoundException("Availability slot not found with id: " + request.getAvailabilitySlotId()));
+        AvailabilitySlot slot = null;
+        Activity activity;
 
-        Activity activity = slot.getActivity();
+        if (request.getAvailabilitySlotId() != null) {
+            // 2. Fetch with Pessimistic Lock to prevent race conditions during capacity check
+            slot = availabilitySlotRepository.findByIdWithLock(request.getAvailabilitySlotId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Availability slot not found with id: " + request.getAvailabilitySlotId()));
+            activity = slot.getActivity();
+        } else if (request.getSuggestedTime() != null) {
+            if (request.getActivityId() == null) {
+                throw new BusinessException("MISSING_ACTIVITY", "Activity ID is required when suggesting a time", "Provide activityId");
+            }
+            activity = activityRepository.findById(request.getActivityId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Activity not found with id: " + request.getActivityId()));
+            
+            if (!activity.getAllowTimeSuggestions()) {
+                throw new BusinessException("SUGGESTIONS_NOT_ALLOWED", "This activity does not allow time suggestions", "Choose a fixed slot");
+            }
+        } else {
+            throw new BusinessException("INVALID_BOOKING", "Either availability slot or suggested time must be provided", "Provide slot or time");
+        }
 
         // 3. Business Validation: Activity must be active
         if (!activity.getIsActive()) {
@@ -77,15 +93,23 @@ public class BookingServiceImpl implements BookingService {
             }
         }
 
-        // Check remaining capacity on the slot
-        int alreadyBooked = bookingRepository
-                .findByAvailabilitySlotAvailabilitySlotIdAndBookingDateAndStatusNot(slot.getAvailabilitySlotId(), request.getDate(), BookingStatus.CANCELLED)
-                .stream()
-                .mapToInt(Booking::getParticipants)
-                .sum();
-        int remaining = slot.getCapacity() - alreadyBooked;
-        if (participants > remaining) {
-            throw new BusinessException("NO_CAPACITY", "Not enough remaining spots in this slot", "Choose another slot or reduce participants");
+        // Check remaining capacity on the slot if applicable
+        if (slot != null) {
+            int alreadyBooked = bookingRepository
+                    .findByAvailabilitySlotAvailabilitySlotIdAndBookingDateAndStatusNot(slot.getAvailabilitySlotId(), request.getDate(), BookingStatus.CANCELLED)
+                    .stream()
+                    .mapToInt(Booking::getParticipants)
+                    .sum();
+            int remaining = slot.getCapacity() - alreadyBooked;
+            if (participants > remaining) {
+                throw new BusinessException("NO_CAPACITY", "Not enough remaining spots in this slot", "Choose another slot or reduce participants");
+            }
+        } else {
+            // If suggesting time, check global activity capacity for that date if applicable
+            // For now, we'll just check if it exceeds activity.getMaxParticipants()
+            if (activity.getMaxParticipants() != null && participants > activity.getMaxParticipants()) {
+                throw new BusinessException("OVER_CAPACITY", "Participants exceed maximum allowed for this activity", "Reduce participants");
+            }
         }
 
         // Pricing
@@ -109,6 +133,7 @@ public class BookingServiceImpl implements BookingService {
                 .tourist(tourist)
                 .activity(activity)
                 .availabilitySlot(slot)
+                .suggestedTime(request.getSuggestedTime())
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
                 .build();
@@ -172,7 +197,8 @@ public class BookingServiceImpl implements BookingService {
                 .activityId(b.getActivity().getActivityId())
                 .activityTitle(b.getActivity().getTitle())
                 .date(b.getBookingDate())
-                .startTime(b.getAvailabilitySlot().getStartTime())
+                .startTime(b.getAvailabilitySlot() != null ? b.getAvailabilitySlot().getStartTime() : null)
+                .suggestedTime(b.getSuggestedTime())
                 .participants(b.getParticipants())
                 .numberOfUnits(b.getNumberOfUnits())
                 .totalPrice(b.getTotalPrice())

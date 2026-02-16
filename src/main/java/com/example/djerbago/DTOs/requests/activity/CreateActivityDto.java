@@ -49,4 +49,6 @@ public class CreateActivityDto {
     private List<String> includedItems;
 
     private List<String> requirements;
+
+    private Boolean allowTimeSuggestions = false;
 }

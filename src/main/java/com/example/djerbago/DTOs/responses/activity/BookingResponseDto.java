@@ -19,6 +19,7 @@ public class BookingResponseDto {
     private String activityTitle;
     private LocalDate date;
     private LocalTime startTime;
+    private LocalTime suggestedTime;
     private Integer participants;
     private Integer numberOfUnits;
     private BigDecimal totalPrice;

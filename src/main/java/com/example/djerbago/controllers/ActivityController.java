@@ -48,4 +48,36 @@ public class ActivityController {
         activityService.deleteActivity(id);
         return ResponseEntity.ok(ApiResponse.success(null, "Activity deleted successfully"));
     }
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<Page<ActivityDto>>> getAllActivities(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        Page<ActivityDto> activities = activityService.getAllActiveActivities(page, size);
+        return ResponseEntity.ok(ApiResponse.success(activities, "Activities retrieved successfully"));
+    }
+
+    @GetMapping("/category/{category}")
+    public ResponseEntity<ApiResponse<Page<ActivityDto>>> getActivitiesByCategory(
+            @PathVariable String category,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        Page<ActivityDto> activities = activityService.getActivitiesByCategory(category, page, size);
+        return ResponseEntity.ok(ApiResponse.success(activities, "Activities in category " + category + " retrieved successfully"));
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<ApiResponse<Page<ActivityDto>>> searchActivities(
+            @RequestParam String keyword,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        Page<ActivityDto> activities = activityService.searchActivities(keyword, page, size);
+        return ResponseEntity.ok(ApiResponse.success(activities, "Search results for " + keyword + " retrieved successfully"));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<ActivityDto>> getActivityById(@PathVariable Long id) {
+        ActivityDto activity = activityService.getActivityById(id);
+        return ResponseEntity.ok(ApiResponse.success(activity, "Activity retrieved successfully"));
+    }
 }

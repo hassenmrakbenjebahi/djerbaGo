@@ -31,6 +31,7 @@ public class ActivityDto {
     private List<String> requirements;
     private ProviderSummaryDto provider;
     private Boolean isActive;
+    private Boolean allowTimeSuggestions;
     private Double rating;
     private Integer totalReviews;
     private LocalDateTime createdAt;
