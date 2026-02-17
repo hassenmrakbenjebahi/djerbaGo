@@ -5,5 +5,6 @@ public enum PaymentMethod {
     DEBIT_CARD,
     CASH,
     BANK_TRANSFER,
-    MOBILE_PAYMENT
+    MOBILE_PAYMENT,
+    PAYPAL
 }

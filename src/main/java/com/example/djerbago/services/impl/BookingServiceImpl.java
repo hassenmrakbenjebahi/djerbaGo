@@ -36,9 +36,8 @@ public class BookingServiceImpl implements BookingService {
     private final AvailabilitySlotRepository availabilitySlotRepository;
     private final ActivityRepository activityRepository;
     private final com.example.djerbago.services.WalletService walletService;
+    private final com.example.djerbago.services.SystemSettingService systemSettingService;
 
-    private static final BigDecimal DEPOSIT_RATE = new BigDecimal("0.20"); // 20% deposit
-    private static final BigDecimal COMMISSION_RATE = new BigDecimal("0.10"); // 10% platform commission
 
     @Override
     @Transactional
@@ -126,9 +125,12 @@ public class BookingServiceImpl implements BookingService {
         }
 
         // Financial Calculations
-        BigDecimal depositAmount = totalPrice.multiply(DEPOSIT_RATE);
+        BigDecimal depositRate = systemSettingService.getDepositRate();
+        BigDecimal commissionRate = systemSettingService.getCommissionRate();
+
+        BigDecimal depositAmount = totalPrice.multiply(depositRate);
         BigDecimal remainingAmount = totalPrice.subtract(depositAmount);
-        BigDecimal commissionAmount = totalPrice.multiply(COMMISSION_RATE);
+        BigDecimal commissionAmount = totalPrice.multiply(commissionRate);
 
         // Build booking
         Booking booking = Booking.builder()
@@ -139,7 +141,7 @@ public class BookingServiceImpl implements BookingService {
                 .totalPrice(totalPrice)
                 .depositAmount(depositAmount)
                 .remainingAmount(remainingAmount)
-                .platformCommissionRate(COMMISSION_RATE)
+                .platformCommissionRate(commissionRate)
                 .platformCommissionAmount(commissionAmount)
                 .status(BookingStatus.PENDING)
                 .paymentStatus(PaymentStatus.PENDING)
