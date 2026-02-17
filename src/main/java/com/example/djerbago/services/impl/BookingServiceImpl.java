@@ -22,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
@@ -34,6 +35,9 @@ public class BookingServiceImpl implements BookingService {
     private final BookingRepository bookingRepository;
     private final AvailabilitySlotRepository availabilitySlotRepository;
     private final ActivityRepository activityRepository;
+    private final com.example.djerbago.services.WalletService walletService;
+    private final com.example.djerbago.services.SystemSettingService systemSettingService;
+
 
     @Override
     @Transactional
@@ -120,6 +124,14 @@ public class BookingServiceImpl implements BookingService {
             totalPrice = activity.getBasePrice().multiply(BigDecimal.valueOf(participants));
         }
 
+        // Financial Calculations
+        BigDecimal depositRate = systemSettingService.getDepositRate();
+        BigDecimal commissionRate = systemSettingService.getCommissionRate();
+
+        BigDecimal depositAmount = totalPrice.multiply(depositRate);
+        BigDecimal remainingAmount = totalPrice.subtract(depositAmount);
+        BigDecimal commissionAmount = totalPrice.multiply(commissionRate);
+
         // Build booking
         Booking booking = Booking.builder()
                 .bookingReference(generateReference(activity.getActivityId(), request.getDate()))
@@ -127,6 +139,10 @@ public class BookingServiceImpl implements BookingService {
                 .participants(participants)
                 .numberOfUnits(numberOfUnits)
                 .totalPrice(totalPrice)
+                .depositAmount(depositAmount)
+                .remainingAmount(remainingAmount)
+                .platformCommissionRate(commissionRate)
+                .platformCommissionAmount(commissionAmount)
                 .status(BookingStatus.PENDING)
                 .paymentStatus(PaymentStatus.PENDING)
                 .specialRequests(request.getSpecialRequests())
@@ -179,9 +195,45 @@ public class BookingServiceImpl implements BookingService {
             throw new BusinessException("ALREADY_CANCELLED", "This booking is already cancelled", "");
         }
 
+        // 24h Free Cancellation Logic
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime activityDateTime = LocalDateTime.of(booking.getBookingDate(), 
+            booking.getAvailabilitySlot() != null ? booking.getAvailabilitySlot().getStartTime() : LocalTime.MIDNIGHT);
+        
+        if (now.plusHours(24).isBefore(activityDateTime)) {
+            // Free cancellation (within 24h window)
+            // In a real scenario, you'd trigger a Stripe Refund here
+            booking.setPaymentStatus(PaymentStatus.REFUNDED);
+        } else {
+            // Late cancellation -> non-refundable as per user instruction
+            // Deposit stays in provider wallet (already processed on payment completion)
+        }
+
         booking.setStatus(BookingStatus.CANCELLED);
         booking.setUpdatedAt(LocalDateTime.now());
         bookingRepository.save(booking);
+    }
+
+    @Override
+    @Transactional
+    public void completeBooking(String reference, Long providerId) {
+        Booking booking = bookingRepository.findByBookingReference(reference)
+                .orElseThrow(() -> new ResourceNotFoundException("Booking with reference " + reference + " not found"));
+
+        if (booking.getActivity().getProvider().getUserId() != providerId) {
+            throw new BusinessException("FORBIDDEN", "Only the activity provider can complete this booking", "");
+        }
+
+        if (booking.getStatus() != BookingStatus.CONFIRMED && booking.getStatus() != BookingStatus.PENDING) {
+            throw new BusinessException("INVALID_STATUS", "Booking cannot be completed from current status: " + booking.getStatus(), "");
+        }
+
+        booking.setStatus(com.example.djerbago.entities.enumirations.BookingStatus.COMPLETED);
+        booking.setConfirmedAt(LocalDateTime.now());
+        bookingRepository.save(booking);
+
+        // Move funds from pending to available in wallet
+        walletService.completeBookingPayment(booking);
     }
 
     private String generateReference(Long activityId, LocalDate date) {
