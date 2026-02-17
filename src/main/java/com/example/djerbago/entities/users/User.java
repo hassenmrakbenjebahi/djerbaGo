@@ -34,11 +34,14 @@ public class User implements UserDetails {
     private String password;
     private String phoneNumber;
 
-    private boolean phoneVerified = false;
+    // Optional profile image URL or path
+    private String image;
 
-    private String phoneVerificationHash;
+    private boolean verified = false;
 
-    private LocalDateTime phoneVerificationExpiry;
+    private String verificationHash;
+
+    private LocalDateTime verificationExpiry;
 
     private LocalDateTime lastOtpSentAt;
 
@@ -73,7 +76,7 @@ public class User implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return verified;
     }
 
 }

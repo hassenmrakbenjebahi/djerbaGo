@@ -6,6 +6,7 @@ import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -52,14 +53,21 @@ public class GlobalExceptionHandler {
                 .message("Invalid email or password")
                 .build();
 
-        Map<String, Object> metadata = Map.of(
-                "errorType", "AUTHENTICATION_ERROR",
-                "statusCode", 401
-        );
-
         return ResponseEntity
                 .status(HttpStatus.UNAUTHORIZED)
                 .body(ApiResponse.error("Authentication failed", error));
+    }
+
+    @ExceptionHandler(DisabledException.class)
+    public ResponseEntity<ApiResponse<Void>> handleDisabledAccount(DisabledException ex) {
+        ApiError error = ApiError.builder()
+                .code("ACCOUNT_DISABLED")
+                .message(ex.getMessage())
+                .build();
+
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(ApiResponse.error("Account is disabled", error));
     }
 
     @ExceptionHandler(UnauthorizedException.class)
@@ -81,21 +89,37 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<ApiResponse<Void>> verificationAccount(IllegalArgumentException ex) {
+    public ResponseEntity<ApiResponse<Void>> handleIllegalArgumentException(IllegalArgumentException ex) {
         ApiError error = ApiError.builder()
-                .code("UNAUTHORIZED")
+                .code("INVALID_ARGUMENT")
                 .message(ex.getMessage())
                 .build();
 
         Map<String, Object> metadata = Map.of(
-                "errorType", "AUTHENTICATION_ERROR",
-                "statusCode", 401,
-                "hint", "Please verify your account to access this resource"
+                "errorType", "VALIDATION_ERROR",
+                "statusCode", 400
         );
 
         return ResponseEntity
-                .status(HttpStatus.UNAUTHORIZED)
-                .body(ApiResponse.error("Authentication required", List.of(error), metadata));
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.error("Invalid input", List.of(error), metadata));
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<ApiResponse<Void>> handleIllegalStateException(IllegalStateException ex) {
+        ApiError error = ApiError.builder()
+                .code("INVALID_STATE")
+                .message(ex.getMessage())
+                .build();
+
+        Map<String, Object> metadata = Map.of(
+                "errorType", "BUSINESS_LOGIC_ERROR",
+                "statusCode", 400
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.error("Operation not allowed", List.of(error), metadata));
     }
 
 
