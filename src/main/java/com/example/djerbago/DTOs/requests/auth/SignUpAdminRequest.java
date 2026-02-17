@@ -24,4 +24,5 @@ public class SignUpAdminRequest {
     @Pattern(regexp = "^\\+?[1-9]\\d{1,14}$", message = "Phone must be E.164 (e.g., +21655682727)")
     @NotBlank(message = "phone number is mandatory")
     private String phoneNumber;
+    private String image;
 }
