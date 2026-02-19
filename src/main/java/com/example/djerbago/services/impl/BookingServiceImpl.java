@@ -182,6 +182,14 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
+    public List<BookingResponseDto> getAllBookings() {
+        return bookingRepository.findAll()
+                .stream()
+                .map(this::toResponseDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     @Transactional
     public void cancelBooking(String reference, Long userId) {
         Booking booking = bookingRepository.findByBookingReference(reference)
